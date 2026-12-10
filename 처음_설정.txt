@@ -1,0 +1,45 @@
+급식타그램 - 바로 실행용 전체 프로젝트 (AI 다음 달 식단 추천 포함)
+=================================================================
+
+이 폴더는 GitHub 저장소(GeupsikTagram) 전체 + 지금까지 수정한 내용이 다 들어간 버전이에요.
+ - 메뉴 파서 개선 (등갈비013, 하노이분짜0004 같은 번호 제거)
+ - 영양사 코멘트 삭제
+ - AI 다음 달 식단 추천 (학교 AI 서버 / OpenAI 호환)
+
+[1] 서버 설정 파일 만들기 (딱 한 번)
+------------------------------------
+ 중간프로젝트/중간프로젝트/appsettings.json 은 비밀번호·키가 들어가서 GitHub 에 없어요.
+
+ - 기존에 쓰던 appsettings.json 이 있으면 → 이 폴더의 같은 위치에 복사해 넣고,
+   아래 "OpenAI" 항목만 추가
+ - 없으면 → appsettings.example.json 을 복사해서 이름을 appsettings.json 으로 바꾸고
+   DB 비밀번호, NEIS 키, 아래 OpenAI 값 채우기
+
+   "OpenAI": {
+     "BaseUrl": "https://aikey.wsu.ac.kr",
+     "ApiKey": "학교에서 받은 VIRTUAL_KEY",
+     "Model": "학교 AI 서버 모델 이름"
+   },
+
+ 모델 이름 확인 (명령 프롬프트) :
+   curl.exe https://aikey.wsu.ac.kr/v1/models -H "Authorization: Bearer 내가상키"
+   → 결과의 "id" 중 하나를 Model 에 넣기
+
+[2] 실행
+--------
+ ① 중간프로젝트/중간프로젝트.sln 열기 → 실행 (서버, Swagger 열림)
+ ② 중간프로젝트 클라이언트/중간프로젝트 클라이언트.sln 열기 → 실행 (앱)
+ ③ 영양사 로그인 → [🤖 AI 다음 달 추천] → [✨ 추천 받기]
+
+ Swagger 에서 GET /api/recommend (schoolName, mealType=중식, days=5) 로 먼저 테스트해 보면 좋아요.
+ 결과의 aiError 가 null 이면 AI 정상.
+
+[3] 오류 (추천 창의 빨간 글씨)
+-----------------------------
+ "AI 키가 없어요" / "모델 이름이 없어요" → appsettings.json 의 OpenAI 항목 확인
+ "AI 서버 오류 (401)"                    → 키가 틀림
+ "AI 서버 오류 (400/404) ... model"      → 모델 이름 확인
+ "AI 서버에 연결할 수 없어요"             → 인터넷 / 학교망 확인 (학교 밖에서 되는지 미리 확인!)
+ "분석할 지난 급식이 없어요"              → 학생 계정 달력에서 지난 달들을 열어 급식 불러오기
+
+※ appsettings.json 은 .gitignore 에 들어 있어서 GitHub 에 안 올라가요. 키는 이 파일에만!
